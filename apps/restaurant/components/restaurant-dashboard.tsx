@@ -271,7 +271,7 @@ export function RestaurantDashboard({ stats, analytics, restaurantData, orders =
                         </div>
                     </div>
                     <Link
-                        href="/restaurant-admin/orders?status=pending"
+                        href="/restaurant-admin/orders?status=action_required"
                         className="px-4 py-2 bg-amber-500 text-white font-bold rounded-xl hover:bg-amber-600 transition-colors"
                     >
                         View Orders
@@ -540,14 +540,6 @@ export function RestaurantDashboard({ stats, analytics, restaurantData, orders =
                                 </button>
                             )
                         })}
-                    </div>
-                    <div className="pb-3 flex items-center gap-2 overflow-x-auto">
-                        <Link href="/restaurant-admin/orders" className="px-3 py-1.5 text-xs rounded-full bg-accent text-accent-foreground hover:bg-accent/80">Orders</Link>
-                        <Link href="/restaurant-admin/menu" className="px-3 py-1.5 text-xs rounded-full bg-accent text-accent-foreground hover:bg-accent/80">Menu</Link>
-                        <Link href="/restaurant-admin/analytics" className="px-3 py-1.5 text-xs rounded-full bg-accent text-accent-foreground hover:bg-accent/80">Analytics</Link>
-                        <Link href="/restaurant-admin/settings" className="px-3 py-1.5 text-xs rounded-full bg-accent text-accent-foreground hover:bg-accent/80">Settings</Link>
-                        <Link href="/restaurant-admin/reports" className="px-3 py-1.5 text-xs rounded-full bg-accent text-accent-foreground hover:bg-accent/80">Reports</Link>
-                        <Link href="/restaurant-admin/invoices" className="px-3 py-1.5 text-xs rounded-full bg-accent text-accent-foreground hover:bg-accent/80">Invoices</Link>
                     </div>
                 </div>
             </div>

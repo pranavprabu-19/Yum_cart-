@@ -4,7 +4,7 @@ import { getAvailableOrders, getActiveOrder } from "@/app/actions/order-driver"
 import { getDriverStats, getDriverReviews } from "@/app/actions/driver-stats"
 import { OrderRequestCard } from "@/components/driver/order-request-card"
 import { updateDriverStatus } from "@/app/actions/driver"
-import { Power, SignalOff } from "lucide-react"
+import { Power } from "lucide-react"
 import { DriverMapBackground } from "@/components/driver/driver-map-background"
 import { FloatingNavbar } from "@/components/driver/floating-navbar"
 import { AnimatedEmptyState } from "@/components/driver/animated-empty-state"
@@ -58,7 +58,7 @@ export default async function DriverPage() {
                 <div className="min-h-screen flex items-center justify-center px-6">
                     <div className="w-full max-w-md modern-surface bg-gray-900/90 border-white/10 p-6 text-center">
                         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/5">
-                            <SignalOff className="h-7 w-7 text-gray-300" />
+                            <Power className="h-7 w-7 text-gray-300" />
                         </div>
                         <h2 className="text-2xl font-black text-white">You are offline</h2>
                         <p className="mt-2 text-sm text-gray-400">

@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ShoppingCart, User, Utensils, Bike, Crown, Shield, Store } from "lucide-react"
+import { ShoppingCart, Utensils, Bike, Crown, Shield, Store } from "lucide-react"
 import { auth } from "@yum-cart/auth"
 import prisma from "@yum-cart/database"
 import NavbarClient from "./navbar-client"
@@ -9,7 +9,7 @@ import AccessibilityMenu from "./accessibility-menu"
 
 export default async function Navbar() {
     const session = await auth()
-    const restaurantPortalUrl = process.env.NEXT_PUBLIC_RESTAURANT_PORTAL_URL || "http://localhost:3001"
+    const restaurantPortalUrl = process.env.NEXT_PUBLIC_RESTAURANT_PORTAL_URL || "/restaurant-admin"
 
     let isPremium = false
     let userRole: string | null = null

@@ -1,12 +1,12 @@
 import { auth, signOut } from "@yum-cart/auth"
 import Link from "next/link"
 import { redirect } from "next/navigation"
-import { User, Settings, MapPin, Wallet, ShoppingBag, BarChart3, LogOut, Crown, Gift, Users, Star, ChevronDown, Shield, Store, Bike } from "lucide-react"
+import { User, Settings, MapPin, Wallet, ShoppingBag, BarChart3, LogOut, Crown, Gift, Users, Star, Shield, Store, Bike } from "lucide-react"
 import prisma from "@yum-cart/database"
 
 export default async function ProfileLayout({ children }: { children: React.ReactNode }) {
     const session = await auth()
-    const restaurantPortalUrl = process.env.NEXT_PUBLIC_RESTAURANT_PORTAL_URL || "http://localhost:3001"
+    const restaurantPortalUrl = process.env.NEXT_PUBLIC_RESTAURANT_PORTAL_URL || "/restaurant-admin"
 
     if (!session?.user?.email) {
         redirect("/login")
@@ -78,7 +78,7 @@ export default async function ProfileLayout({ children }: { children: React.Reac
                                 ))}
 
                                 {/* Premium Section */}
-                                <div className="lg:pt-2 lg:mt-2 lg:border-t lg:border-gray-100">
+                                <div className="lg:pt-2 lg:mt-2 lg:border-t lg:border-border/60">
                                     <Link
                                         href="/premium"
                                         className={`flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg transition-colors font-medium text-sm sm:text-base whitespace-nowrap touch-manipulation ${isPremium
@@ -100,7 +100,7 @@ export default async function ProfileLayout({ children }: { children: React.Reac
                                                 <Link
                                                     key={subItem.href}
                                                     href={subItem.href}
-                                                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-gray-500 hover:bg-amber-50 hover:text-amber-600 transition-colors"
+                                                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:bg-amber-500/10 hover:text-amber-600 transition-colors"
                                                 >
                                                     <subItem.icon className="h-4 w-4" />
                                                     <span>{subItem.label}</span>
@@ -112,7 +112,7 @@ export default async function ProfileLayout({ children }: { children: React.Reac
 
                                 {/* Role-Based Portal Section */}
                                 {portalItems.length > 0 && (
-                                    <div className="lg:pt-2 lg:mt-2 lg:border-t lg:border-gray-100">
+                                    <div className="lg:pt-2 lg:mt-2 lg:border-t lg:border-border/60">
                                         {portalItems.map((portal) => {
                                             const PortalIcon = portal.icon
                                             const portalClassName = `flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg transition-colors font-medium text-sm sm:text-base whitespace-nowrap touch-manipulation text-white bg-gradient-to-r ${
@@ -148,7 +148,7 @@ export default async function ProfileLayout({ children }: { children: React.Reac
                                 <form action={async () => {
                                     "use server"
                                     await signOut({ redirectTo: "/" })
-                                }} className="lg:mt-2 lg:pt-2 lg:border-t lg:border-gray-100">
+                                }} className="lg:mt-2 lg:pt-2 lg:border-t lg:border-border/60">
                                     <button className="w-full flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 text-red-500 hover:bg-red-50 rounded-lg transition-colors font-medium text-left text-sm sm:text-base touch-manipulation active:bg-red-100">
                                         <LogOut className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
                                         <span>Sign Out</span>

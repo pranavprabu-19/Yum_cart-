@@ -1,20 +1,39 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { verifyPickup, verifyDelivery } from "@/app/actions/order-driver"
 import { updateDriverLocation } from "@/app/actions/driver"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { MapPin, Navigation, PackageCheck, ShieldCheck, DollarSign, Clock, CheckCircle2, Phone, MessageCircle, Bell, Sparkles, IndianRupee, ExternalLink } from "lucide-react"
+import { MapPin, Navigation, PackageCheck, ShieldCheck, Phone, MessageCircle, Bell, Sparkles, IndianRupee, ExternalLink } from "lucide-react"
 import { formatPrice } from "@yum-cart/lib"
 import { motion, AnimatePresence } from "framer-motion"
 import { FeedbackBanner } from "@yum-cart/ui"
+import { io, type Socket } from "socket.io-client"
+
+interface DeliveryFlowOrder {
+    id: string
+    status: string
+    deliveryFee: number
+    distance?: number
+    driverEarnings?: number
+    deliveryAddress?: string
+    pickupCode?: string
+    deliveryPin?: string
+    restaurant: {
+        name: string
+        address: string
+        phone?: string
+    }
+    user: {
+        name: string
+        phone?: string
+    }
+}
 
 export interface DeliveryFlowUIProps {
-    order: any
+    order: DeliveryFlowOrder
     isPickup: boolean
     driverEarnings: number
-    distance: number
     code: string
     setCode: (code: string) => void
     loading: boolean
@@ -30,7 +49,6 @@ export function DeliveryFlowUI({
     order,
     isPickup,
     driverEarnings,
-    distance,
     code,
     setCode,
     loading,
@@ -197,7 +215,7 @@ export function DeliveryFlowUI({
                                 className="flex items-center justify-center gap-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 font-bold py-3 px-4 rounded-xl border border-blue-500/30"
                             >
                                 <Bell className="w-5 h-5" />
-                                <span>I'm Here</span>
+                                <span>I&apos;m Here</span>
                             </motion.button>
                         </>
                     )}
@@ -298,11 +316,22 @@ export function DeliveryFlowUI({
     )
 }
 
-export function DeliveryFlow({ order }: { order: any }) {
+export function DeliveryFlow({ order }: { order: DeliveryFlowOrder }) {
     const [code, setCode] = useState("")
     const [loading, setLoading] = useState(false)
     const [showSuccess, setShowSuccess] = useState(false)
     const [statusMessage, setStatusMessage] = useState<{ variant: "success" | "error" | "info"; message: string } | null>(null)
+    const [socketStatus, setSocketStatus] = useState<"connecting" | "connected" | "reconnecting" | "disconnected">("disconnected")
+    const socketRef = useRef<Socket | null>(null)
+    const lastSocketWarningAtRef = useRef(0)
+    const latestLocationRef = useRef<{ lat: number, lng: number, heading: number | null, speed: number | null } | null>(null)
+    const isPickup = order.status === "ACCEPTED" || order.status === "PREPARING"
+    const driverEarnings = order.driverEarnings || (order.deliveryFee * 0.8)
+    const trackingSocketUrl =
+        process.env.NEXT_PUBLIC_TRACKING_SOCKET_URL ||
+        (process.env.NODE_ENV !== "production" ? "http://localhost:3003" : undefined)
+    const trackingSocketToken = process.env.NEXT_PUBLIC_TRACKING_SOCKET_TOKEN
+    const hasTrackingSocket = Boolean(trackingSocketUrl)
 
     // Real-time location tracking
     useEffect(() => {
@@ -316,6 +345,46 @@ export function DeliveryFlow({ order }: { order: any }) {
         const updateLocation = async (position: GeolocationPosition) => {
             try {
                 await updateDriverLocation(position.coords.latitude, position.coords.longitude)
+                latestLocationRef.current = {
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude,
+                    heading: position.coords.heading ?? null,
+                    speed: position.coords.speed ?? null,
+                }
+
+                if (!isPickup && socketRef.current) {
+                    if (socketRef.current.connected) {
+                        socketRef.current.emit(
+                            "driverLocationUpdate",
+                            {
+                                orderId: order.id,
+                                token: trackingSocketToken,
+                                location: latestLocationRef.current,
+                            },
+                            (ack?: { ok?: boolean }) => {
+                                if (ack?.ok === false) {
+                                    const now = Date.now()
+                                    if (now - lastSocketWarningAtRef.current > 10000) {
+                                        setStatusMessage({
+                                            variant: "info",
+                                            message: "Realtime tracking is retrying. Location will sync once connected.",
+                                        })
+                                        lastSocketWarningAtRef.current = now
+                                    }
+                                }
+                            }
+                        )
+                    } else {
+                        const now = Date.now()
+                        if (now - lastSocketWarningAtRef.current > 10000) {
+                            setStatusMessage({
+                                variant: "info",
+                                message: "Socket is offline. Saving GPS locally and retrying automatically.",
+                            })
+                            lastSocketWarningAtRef.current = now
+                        }
+                    }
+                }
             } catch (error) {
                 console.warn("Failed to update driver location (expected if offline):", error)
             }
@@ -351,11 +420,7 @@ export function DeliveryFlow({ order }: { order: any }) {
                 navigator.geolocation.clearWatch(watchId)
             }
         }
-    }, [])
-
-    const isPickup = order.status === "ACCEPTED" || order.status === "PREPARING"
-    const driverEarnings = order.driverEarnings || (order.deliveryFee * 0.8)
-    const distance = order.distance || 0
+    }, [isPickup, order.id, trackingSocketToken])
 
     async function handleVerify() {
         if (code.length < 4) {
@@ -387,7 +452,7 @@ export function DeliveryFlow({ order }: { order: any }) {
                     }
                 }
             }
-        } catch (e) {
+        } catch {
             setStatusMessage({ variant: "error", message: "Verification failed. Please try again." })
         } finally {
             setLoading(false)
@@ -395,8 +460,84 @@ export function DeliveryFlow({ order }: { order: any }) {
         }
     }
 
+    useEffect(() => {
+        if (!trackingSocketUrl || isPickup) return
+
+        const socket: Socket = io(trackingSocketUrl, {
+            transports: ["websocket", "polling"],
+            withCredentials: false,
+            reconnection: true,
+            reconnectionAttempts: 8,
+            reconnectionDelay: 800,
+            reconnectionDelayMax: 5000,
+        })
+        socketRef.current = socket
+
+        setSocketStatus("connecting")
+
+        socket.on("connect", () => {
+            setSocketStatus("connected")
+            socket.emit("joinOrderRoom", {
+                orderId: order.id,
+                token: trackingSocketToken,
+            })
+            if (latestLocationRef.current) {
+                socket.emit("driverLocationUpdate", {
+                    orderId: order.id,
+                    token: trackingSocketToken,
+                    location: latestLocationRef.current,
+                })
+            }
+        })
+
+        socket.on("disconnect", () => setSocketStatus("disconnected"))
+        socket.on("connect_error", () => setSocketStatus("reconnecting"))
+        socket.io.on("reconnect_attempt", () => setSocketStatus("reconnecting"))
+
+        return () => {
+            setSocketStatus("disconnected")
+            socketRef.current = null
+            socket.disconnect()
+        }
+    }, [trackingSocketToken, trackingSocketUrl, order.id, isPickup])
+
+    useEffect(() => {
+        if (typeof navigator === "undefined" || !("wakeLock" in navigator)) return
+        if (isPickup) return
+
+        let lockRef: WakeLockSentinel | null = null
+        const requestWakeLock = async () => {
+            try {
+                if (!("wakeLock" in navigator) || !navigator.wakeLock) return
+                lockRef = await navigator.wakeLock.request("screen")
+            } catch (error) {
+                console.warn("Wake lock unavailable:", error)
+            }
+        }
+
+        requestWakeLock()
+        return () => {
+            if (lockRef?.release) {
+                void lockRef.release()
+            }
+        }
+    }, [isPickup])
+
     return (
         <div className="space-y-3">
+            {!isPickup && hasTrackingSocket && socketStatus !== "connected" && (
+                <FeedbackBanner
+                    variant="info"
+                    message={
+                        socketStatus === "reconnecting"
+                            ? "Realtime socket reconnecting..."
+                            : socketStatus === "connecting"
+                                ? "Connecting realtime socket..."
+                                : "Realtime socket offline. Location sync will resume automatically."
+                    }
+                    className="border-blue-500/20 bg-blue-500/10 text-blue-200"
+                />
+            )}
             {statusMessage && (
                 <FeedbackBanner
                     variant={statusMessage.variant}
@@ -413,7 +554,6 @@ export function DeliveryFlow({ order }: { order: any }) {
                 order={order}
                 isPickup={isPickup}
                 driverEarnings={driverEarnings}
-                distance={distance}
                 code={code}
                 setCode={setCode}
                 loading={loading}

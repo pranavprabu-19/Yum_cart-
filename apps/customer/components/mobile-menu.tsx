@@ -1,12 +1,11 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import Link from "next/link"
 import {
     X, 
     Home, 
-    Search, 
     ShoppingBag, 
     User, 
     Bike, 
@@ -18,7 +17,6 @@ import {
     BarChart3,
     Utensils,
     Sparkles,
-    Menu,
     Package,
     Shield,
     Store
@@ -45,7 +43,7 @@ export default function MobileMenu({
     userRole = null
 }: MobileMenuProps) {
     const pathname = usePathname()
-    const restaurantPortalUrl = process.env.NEXT_PUBLIC_RESTAURANT_PORTAL_URL || "http://localhost:3001"
+    const restaurantPortalUrl = process.env.NEXT_PUBLIC_RESTAURANT_PORTAL_URL || "/restaurant-admin"
     
     // Prevent body scroll when menu is open
     useEffect(() => {

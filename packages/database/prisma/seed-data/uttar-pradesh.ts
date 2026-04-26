@@ -1,0 +1,60 @@
+export const uttarPradeshRestaurants = [
+    {
+        name: "Tunday Kebabi", description: "Famous Lucknowi kebab house since 1905", image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=800&q=80", address: "Aminabad, Lucknow, Uttar Pradesh", rating: 4.7, reviews_count: 567, cuisine: "Lucknowi", country: "India", state: "Uttar Pradesh", city: "Lucknow", latitude: 26.8467, longitude: 80.9462, timing: { opens: "01:00 PM", closes: "11:00 PM" }, facilities: ["Dine-in", "Takeaway"], price_range: "Budget-Moderate", average_cost_per_person: 280, menu: [
+            { name: "Galauti Kebab", description: "Melt-in-mouth kebab with spices", price: 200, isVeg: false, category: "Starter", servings: 4, preparation_time: 20 },
+            { name: "Shami Kebab", description: "Lentil and meat kebab", price: 180, isVeg: false, category: "Starter", servings: 4, preparation_time: 18 },
+            { name: "Seekh Kebab", description: "Minced meat kebab on skewer", price: 200, isVeg: false, category: "Starter", servings: 4, preparation_time: 20 },
+            { name: "Biryani", description: "Lucknowi biryani with meat", price: 240, isVeg: false, category: "Main Course", servings: 2, preparation_time: 45 },
+            { name: "Mutton Nihari", description: "Slow-cooked mutton curry", price: 280, isVeg: false, category: "Main Course", servings: 2, preparation_time: 50 },
+            { name: "Chicken Awadhi", description: "Chicken in Awadhi spices", price: 260, isVeg: false, category: "Main Course", servings: 2, preparation_time: 35 },
+            { name: "Lucknowi Paratha", description: "Layered Lucknowi flatbread", price: 80, isVeg: true, category: "Bread", servings: 2, preparation_time: 15 },
+            { name: "Dum Ka Biryani", description: "Sealed pot biryani", price: 280, isVeg: false, category: "Main Course", servings: 2, preparation_time: 50 },
+            { name: "Naan", description: "Tandoor bread", price: 50, isVeg: true, category: "Bread", servings: 2, preparation_time: 12 },
+            { name: "Raita", description: "Yogurt side dish", price: 40, isVeg: true, category: "Side", servings: 1, preparation_time: 3 },
+            { name: "Aloo Ke Parathe", description: "Potato-filled flatbread", price: 70, isVeg: true, category: "Bread", servings: 2, preparation_time: 12 },
+            { name: "Khichdi", description: "Rice and lentil dish", price: 100, isVeg: true, category: "Main Course", servings: 2, preparation_time: 20 },
+            { name: "Dal Makhani", description: "Creamy lentils", price: 120, isVeg: true, category: "Main Course", servings: 2, preparation_time: 30 },
+            { name: "Paneer Tikka", description: "Grilled cottage cheese", price: 150, isVeg: true, category: "Starter", servings: 2, preparation_time: 18 },
+            { name: "Keema Naan", description: "Naan with minced meat", price: 80, isVeg: false, category: "Bread", servings: 2, preparation_time: 12 },
+            { name: "Lucknow Jalebi", description: "Sweet spiral pastry", price: 40, isVeg: true, category: "Dessert", servings: 1, preparation_time: 5 },
+            { name: "Kheer", description: "Rice pudding", price: 60, isVeg: true, category: "Dessert", servings: 1, preparation_time: 20 },
+            { name: "Payasam", description: "Sweet pudding", price: 70, isVeg: true, category: "Dessert", servings: 1, preparation_time: 18 },
+            { name: "Tea", description: "Lucknowi tea", price: 30, isVeg: true, category: "Beverage", servings: 1, preparation_time: 5 },
+            { name: "Lassi", description: "Yogurt drink", price: 50, isVeg: true, category: "Beverage", servings: 1, preparation_time: 3 },
+            { name: "Sharbat", description: "Fruit sharbat drink", price: 40, isVeg: true, category: "Beverage", servings: 1, preparation_time: 2 },
+            { name: "Samosa", description: "Fried triangle pastry", price: 20, isVeg: true, category: "Starter", servings: 1, preparation_time: 15 },
+            { name: "Pav Bhaji", description: "Bread with spiced vegetables", price: 80, isVeg: true, category: "Breakfast", servings: 2, preparation_time: 15 },
+            { name: "Chole Bhature", description: "Chickpea with fried bread", price: 120, isVeg: true, category: "Main Course", servings: 2, preparation_time: 25 },
+            { name: "Idli", description: "Steamed rice cakes", price: 60, isVeg: true, category: "Breakfast", servings: 4, preparation_time: 12 }
+        ]
+    },
+    {
+        name: "Royal Cafe", description: "Historic restaurant in Lucknow", image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=800&q=80", address: "Ashok Marg, Lucknow, Uttar Pradesh", rating: 4.4, reviews_count: 423, cuisine: "Lucknowi", country: "India", state: "Uttar Pradesh", city: "Lucknow", latitude: 26.8470, longitude: 80.9455, timing: { opens: "11:00 AM", closes: "10:30 PM" }, facilities: ["Dine-in", "Takeaway"], price_range: "Moderate", average_cost_per_person: 320, menu: [
+            { name: "Dum Biryani", description: "Sealed pot biryani", price: 260, isVeg: false, category: "Main Course", servings: 2, preparation_time: 50 },
+            { name: "Chicken Biryani", description: "Chicken with rice", price: 240, isVeg: false, category: "Main Course", servings: 2, preparation_time: 40 },
+            { name: "Mutton Curry", description: "Spiced mutton", price: 280, isVeg: false, category: "Main Course", servings: 2, preparation_time: 40 },
+            { name: "Kebab Platter", description: "Mix of kebabs", price: 300, isVeg: false, category: "Starter", servings: 3, preparation_time: 30 },
+            { name: "Haleem", description: "Meat and lentil dish", price: 200, isVeg: false, category: "Main Course", servings: 2, preparation_time: 35 },
+            { name: "Paneer Biryani", description: "Rice with paneer", price: 200, isVeg: true, category: "Main Course", servings: 2, preparation_time: 35 },
+            { name: "Vegetable Haleem", description: "Lentil haleem", price: 150, isVeg: true, category: "Main Course", servings: 2, preparation_time: 30 },
+            { name: "Naan", description: "Tandoor bread", price: 50, isVeg: true, category: "Bread", servings: 2, preparation_time: 12 },
+            { name: "Butter Naan", description: "Naan with butter", price: 60, isVeg: true, category: "Bread", servings: 2, preparation_time: 12 },
+            { name: "Paratha", description: "Layered bread", price: 60, isVeg: true, category: "Bread", servings: 2, preparation_time: 12 },
+            { name: "Dal Makhani", description: "Creamy lentils", price: 120, isVeg: true, category: "Main Course", servings: 2, preparation_time: 30 },
+            { name: "Paneer Tikka Masala", description: "Paneer in sauce", price: 200, isVeg: true, category: "Main Course", servings: 2, preparation_time: 28 },
+            { name: "Raita", description: "Yogurt side", price: 40, isVeg: true, category: "Side", servings: 1, preparation_time: 3 },
+            { name: "Pickle", description: "Mango pickle", price: 30, isVeg: true, category: "Side", servings: 1, preparation_time: 2 },
+            { name: "Gulab Jamun", description: "Sweet in syrup", price: 60, isVeg: true, category: "Dessert", servings: 1, preparation_time: 12 },
+            { name: "Kheer", description: "Rice pudding", price: 70, isVeg: true, category: "Dessert", servings: 1, preparation_time: 20 },
+            { name: "Falooda", description: "Sweet dessert drink", price: 80, isVeg: true, category: "Dessert", servings: 1, preparation_time: 5 },
+            { name: "Tea", description: "Regular tea", price: 30, isVeg: true, category: "Beverage", servings: 1, preparation_time: 5 },
+            { name: "Coffee", description: "Filter coffee", price: 40, isVeg: true, category: "Beverage", servings: 1, preparation_time: 5 },
+            { name: "Lassi", description: "Yogurt drink", price: 50, isVeg: true, category: "Beverage", servings: 1, preparation_time: 3 },
+            { name: "Samosa", description: "Fried pastry", price: 20, isVeg: true, category: "Starter", servings: 1, preparation_time: 10 },
+            { name: "Kachori", description: "Spicy pastry", price: 30, isVeg: true, category: "Starter", servings: 1, preparation_time: 12 },
+            { name: "Masala Dosa", description: "Crispy dosa", price: 120, isVeg: true, category: "Main Course", servings: 1, preparation_time: 18 },
+            { name: "Idli Sambhar", description: "Rice cakes with sambhar", price: 80, isVeg: true, category: "Breakfast", servings: 4, preparation_time: 12 },
+            { name: "Dahi Bhalle", description: "Yogurt fritters", price: 50, isVeg: true, category: "Dessert", servings: 2, preparation_time: 15 }
+        ]
+    }
+];

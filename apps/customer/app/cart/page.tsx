@@ -84,7 +84,7 @@ export default function CartPage() {
                             whileTap={{ scale: 0.98 }}
                             className="group premium-card flex gap-3 sm:gap-5 p-4 sm:p-5 hover:shadow-2xl active:shadow-lg"
                         >
-                            <div className="relative h-20 w-20 sm:h-24 sm:w-24 flex-shrink-0 rounded-xl overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200 shadow-lg group-hover:shadow-xl transition-all">
+                            <div className="relative h-20 w-20 sm:h-24 sm:w-24 flex-shrink-0 rounded-xl overflow-hidden bg-gradient-to-br from-accent to-muted shadow-lg group-hover:shadow-xl transition-all">
                                 <Image
                                     src={item.image || "/placeholder.jpg"}
                                     alt={item.name}
@@ -95,41 +95,41 @@ export default function CartPage() {
                             <div className="flex-1 flex flex-col justify-between min-w-0">
                                 <div className="flex justify-between items-start mb-2 sm:mb-3 gap-2">
                                     <div className="flex-1 min-w-0">
-                                        <h3 className="font-bold text-base sm:text-lg text-gray-900 group-hover:text-orange-600 transition-colors mb-1 truncate">
+                                        <h3 className="font-bold text-base sm:text-lg text-foreground group-hover:text-primary transition-colors mb-1 truncate">
                                             {item.name}
                                         </h3>
-                                        <p className="text-xs sm:text-sm text-gray-500">Price: {formatPrice(item.price, currency)}</p>
+                                        <p className="text-xs sm:text-sm text-muted-foreground">Price: {formatPrice(item.price, currency)}</p>
                                     </div>
                                     <motion.button
                                         whileTap={{ scale: 0.9 }}
                                         onClick={() => removeItem(item.id)}
-                                        className="p-2 sm:p-2.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all duration-200 group/delete flex-shrink-0 touch-manipulation"
+                                        className="p-2 sm:p-2.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all duration-200 group/delete flex-shrink-0 touch-manipulation"
                                         aria-label="Remove item"
                                     >
                                         <Trash2 className="h-4 w-4 sm:h-5 sm:w-5 group-hover/delete:scale-110 transition-transform" />
                                     </motion.button>
                                 </div>
                                 <div className="flex justify-between items-center gap-2">
-                                    <div className="flex items-center gap-1 sm:gap-2 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl p-0.5 sm:p-1 border border-gray-200">
+                                    <div className="flex items-center gap-1 sm:gap-2 bg-gradient-to-r from-accent/70 to-accent rounded-xl p-0.5 sm:p-1 border border-border/70">
                                         <motion.button
                                             whileTap={{ scale: 0.9 }}
                                             onClick={() => updateQuantity(item.id, -1)}
-                                            className="p-2 sm:p-2.5 hover:bg-white rounded-lg shadow-sm transition-all duration-200 text-gray-700 hover:text-orange-600 touch-manipulation min-w-[44px] min-h-[44px] flex items-center justify-center"
+                                            className="p-2 sm:p-2.5 hover:bg-background rounded-lg shadow-sm transition-all duration-200 text-foreground/80 hover:text-primary touch-manipulation min-w-[44px] min-h-[44px] flex items-center justify-center"
                                             aria-label="Decrease quantity"
                                         >
                                             <Minus className="h-4 w-4 sm:h-5 sm:w-5" />
                                         </motion.button>
-                                        <span className="text-sm sm:text-base font-bold text-gray-900 w-8 sm:w-10 text-center">{item.quantity}</span>
+                                        <span className="text-sm sm:text-base font-bold text-foreground w-8 sm:w-10 text-center">{item.quantity}</span>
                                         <motion.button
                                             whileTap={{ scale: 0.9 }}
                                             onClick={() => updateQuantity(item.id, 1)}
-                                            className="p-2 sm:p-2.5 hover:bg-white rounded-lg shadow-sm transition-all duration-200 text-gray-700 hover:text-orange-600 touch-manipulation min-w-[44px] min-h-[44px] flex items-center justify-center"
+                                            className="p-2 sm:p-2.5 hover:bg-background rounded-lg shadow-sm transition-all duration-200 text-foreground/80 hover:text-primary touch-manipulation min-w-[44px] min-h-[44px] flex items-center justify-center"
                                             aria-label="Increase quantity"
                                         >
                                             <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
                                         </motion.button>
                                     </div>
-                                    <span className="font-bold text-lg sm:text-xl text-gray-900">{formatPrice(item.price * item.quantity, currency)}</span>
+                                    <span className="font-bold text-lg sm:text-xl text-foreground">{formatPrice(item.price * item.quantity, currency)}</span>
                                 </div>
                             </div>
                         </motion.div>
@@ -143,24 +143,24 @@ export default function CartPage() {
                         transition={{ delay: 0.3 }}
                         className="premium-card p-4 sm:p-6 lg:sticky lg:top-24"
                     >
-                        <h3 className="font-bold text-xl mb-6 text-gray-900 flex items-center gap-2">
+                        <h3 className="font-bold text-xl mb-6 text-foreground flex items-center gap-2">
                             <ShoppingBag className="h-5 w-5 text-orange-600" />
                             Order Summary
                         </h3>
                         <div className="space-y-4 text-sm mb-6">
-                            <div className="flex justify-between text-gray-600">
+                            <div className="flex justify-between text-muted-foreground">
                                 <span className="font-medium">Subtotal</span>
                                 <span className="font-semibold">{formatPrice(total, currency)}</span>
                             </div>
-                            <div className="flex justify-between text-gray-600">
+                            <div className="flex justify-between text-muted-foreground">
                                 <span className="font-medium">Delivery Fee</span>
                                 <span className="font-semibold">{formatPrice(deliveryFee, currency)}</span>
                             </div>
-                            <div className="flex justify-between text-gray-600">
+                            <div className="flex justify-between text-muted-foreground">
                                 <span className="font-medium">Tax (18% GST)</span>
                                 <span className="font-semibold">{formatPrice(tax, currency)}</span>
                             </div>
-                            <div className="border-t-2 border-gray-200 pt-4 flex justify-between font-bold text-lg text-gray-900">
+                            <div className="border-t-2 border-border/70 pt-4 flex justify-between font-bold text-lg text-foreground">
                                 <span>Total</span>
                                 <span className="text-gradient-premium text-2xl">{formatPrice(finalTotal, currency)}</span>
                             </div>

@@ -10,8 +10,15 @@ export async function getDriverSession() {
         const session = await auth()
         if (!session?.user?.email) return null
 
+        const user = await prisma.user.findUnique({
+            where: { email: session.user.email },
+            select: { id: true, name: true, email: true, role: true, phone: true, password: true },
+        })
+
+        if (!user || (user.role !== "DRIVER" && user.role !== "RIDER")) return null
+
         // Fetch from DeliveryPartner table instead of User for driver specific fields
-        const driver = await prisma.deliveryPartner.findUnique({
+        let driver = await prisma.deliveryPartner.findUnique({
             where: { email: session.user.email },
             select: {
                 id: true,
@@ -28,6 +35,39 @@ export async function getDriverSession() {
                 totalDeliveries: true
             }
         })
+
+        // Keep driver session resilient: if old/seeded accounts miss DeliveryPartner row,
+        // provision it once so verification flows don't drop back to login.
+        if (!driver) {
+            await prisma.deliveryPartner.create({
+                data: {
+                    email: user.email,
+                    name: user.name || "Driver",
+                    password: user.password || "driver-password",
+                    phone: user.phone || "9999999999",
+                    status: "OFFLINE",
+                    isVerified: true,
+                },
+            })
+
+            driver = await prisma.deliveryPartner.findUnique({
+                where: { email: session.user.email },
+                select: {
+                    id: true,
+                    email: true,
+                    name: true,
+                    status: true,
+                    isVerified: true,
+                    currentLat: true,
+                    currentLng: true,
+                    documents: true,
+                    vehicleDetails: true,
+                    rating: true,
+                    totalEarnings: true,
+                    totalDeliveries: true,
+                },
+            })
+        }
 
         if (!driver) return null
 
@@ -50,8 +90,38 @@ export async function updateDriverStatus(status: "AVAILABLE" | "BUSY" | "OFFLINE
     const session = await auth()
     if (!session?.user?.email) return
 
-    // Update DeliveryPartner status
-    await prisma.deliveryPartner.update({
+    // Update DeliveryPartner status (legacy-safe when DeliveryPartner row is missing).
+    const updated = await prisma.deliveryPartner.updateMany({
+        where: { email: session.user.email },
+        data: { status }
+    })
+
+    if (updated.count > 0) return
+
+    const user = await prisma.user.findUnique({
+        where: { email: session.user.email },
+        select: { email: true, name: true, phone: true, password: true, role: true }
+    })
+
+    if (!user || (user.role !== "DRIVER" && user.role !== "RIDER")) return
+
+    try {
+        await prisma.deliveryPartner.create({
+            data: {
+                email: user.email,
+                name: user.name || "Driver",
+                password: user.password || "driver-password",
+                phone: user.phone || "9999999999",
+                status,
+                isVerified: true,
+            }
+        })
+    } catch (error) {
+        // Row might have been created concurrently by another request.
+        console.warn("Driver status create fallback skipped:", error)
+    }
+
+    await prisma.deliveryPartner.updateMany({
         where: { email: session.user.email },
         data: { status }
     })
@@ -61,13 +131,17 @@ export async function updateDriverLocation(lat: number, lng: number) {
     const session = await auth()
     if (!session?.user?.email) return
 
-    await prisma.deliveryPartner.update({
+    const result = await prisma.deliveryPartner.updateMany({
         where: { email: session.user.email },
         data: {
             currentLat: lat,
             currentLng: lng
         }
     })
+
+    if (result.count === 0) {
+        console.warn("Skipping location update: no matching delivery partner record for session user")
+    }
 }
 
 export async function updateDriverVehicle(data: { type: string; plateNumber: string }) {
@@ -95,7 +169,7 @@ export async function updateDriverVehicle(data: { type: string; plateNumber: str
     }
 }
 
-export async function submitOnboarding(data: { vehicle: any; documents: any }) {
+export async function submitOnboarding(data: { vehicle: Record<string, unknown>; documents: Record<string, unknown> }) {
     const session = await auth()
     if (!session?.user?.email) return { error: "Unauthorized" }
 
@@ -179,9 +253,24 @@ export async function loginDriver(formData: FormData) {
             redirectTo: "/",
         })
         return { success: true }
-    } catch (error: any) {
+    } catch (error: unknown) {
         // NextAuth throws redirect errors on success - this is expected
-        if (error?.message?.includes("NEXT_REDIRECT") || error?.digest === "NEXT_REDIRECT") {
+        if (
+            error &&
+            typeof error === "object" &&
+            "message" in error &&
+            typeof (error as { message?: unknown }).message === "string" &&
+            (error as { message: string }).message.includes("NEXT_REDIRECT")
+        ) {
+            return { success: true }
+        }
+
+        if (
+            error &&
+            typeof error === "object" &&
+            "digest" in error &&
+            (error as { digest?: unknown }).digest === "NEXT_REDIRECT"
+        ) {
             return { success: true }
         }
 

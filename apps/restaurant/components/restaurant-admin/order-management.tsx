@@ -1,12 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
+import { motion } from "framer-motion"
 import {
     Clock, CheckCircle, ChefHat, Package, Truck, XCircle,
-    Phone, MapPin, IndianRupee, Filter, Search, Eye,
-    Printer, MessageSquare, ArrowLeft, Loader2, UserPlus, Star
+    Phone, Search, ArrowLeft, Loader2, UserPlus, Star, RefreshCw
 } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { formatPrice } from "@yum-cart/lib"
@@ -53,9 +53,10 @@ interface OrderManagementProps {
     restaurantName: string
 }
 
-const statusConfig: Record<string, { label: string; color: string; icon: any; nextStatus?: string; nextLabel?: string }> = {
+const statusConfig: Record<string, { label: string; color: string; icon: LucideIcon; nextStatus?: string; nextLabel?: string }> = {
     "PENDING": { label: "New Order", color: "amber", icon: Clock, nextStatus: "CONFIRMED", nextLabel: "Accept Order" },
     "CONFIRMED": { label: "Confirmed", color: "blue", icon: CheckCircle, nextStatus: "PREPARING", nextLabel: "Start Preparing" },
+    "ACCEPTED": { label: "Accepted", color: "blue", icon: CheckCircle, nextStatus: "PREPARING", nextLabel: "Start Preparing" },
     "PREPARING": { label: "Preparing", color: "purple", icon: ChefHat, nextStatus: "READY", nextLabel: "Mark Ready" },
     "READY": { label: "Ready", color: "indigo", icon: Package, nextStatus: "PICKED_UP", nextLabel: "Picked Up" },
     "PICKED_UP": { label: "Out for Delivery", color: "cyan", icon: Truck },
@@ -75,15 +76,18 @@ const statusTabs = [
 export function OrderManagement({ orders, counts, restaurantName }: OrderManagementProps) {
     const router = useRouter()
     const [activeTab, setActiveTab] = useState("ALL")
-    const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
     const [updating, setUpdating] = useState<string | null>(null)
+    const [refreshing, setRefreshing] = useState(false)
     const [searchQuery, setSearchQuery] = useState("")
     const [showDriverModal, setShowDriverModal] = useState(false)
     const [orderForAssignment, setOrderForAssignment] = useState<string | null>(null)
     const [feedback, setFeedback] = useState<{ variant: "success" | "error"; message: string } | null>(null)
 
     const filteredOrders = orders.filter(order => {
-        const matchesTab = activeTab === "ALL" || order.status === activeTab
+        const matchesTab =
+            activeTab === "ALL" ||
+            order.status === activeTab ||
+            (activeTab === "CONFIRMED" && order.status === "ACCEPTED")
         const matchesSearch = searchQuery === "" || 
             order.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
             order.customer.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -121,12 +125,22 @@ export function OrderManagement({ orders, counts, restaurantName }: OrderManagem
 
             setFeedback({ variant: "success", message: "Order status updated successfully." })
             router.refresh()
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error("Failed to update order:", error)
-            setFeedback({ variant: "error", message: error?.message || "Failed to update order. Please try again." })
+            setFeedback({
+                variant: "error",
+                message: error instanceof Error ? error.message : "Failed to update order. Please try again.",
+            })
         } finally {
             setUpdating(null)
         }
+    }
+
+    const refreshOrders = () => {
+        setRefreshing(true)
+        setFeedback(null)
+        router.refresh()
+        window.setTimeout(() => setRefreshing(false), 700)
     }
 
     const handleAssignDriverClick = (orderId: string) => {
@@ -143,7 +157,7 @@ export function OrderManagement({ orders, counts, restaurantName }: OrderManagem
         return (order.status === "PREPARING" || order.status === "READY") && !order.deliveryPartner
     }
 
-    const totalPending = (counts["PENDING"] || 0) + (counts["CONFIRMED"] || 0) + (counts["PREPARING"] || 0)
+    const totalPending = (counts["PENDING"] || 0) + (counts["CONFIRMED"] || 0) + (counts["ACCEPTED"] || 0) + (counts["PREPARING"] || 0)
 
     return (
         <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -183,6 +197,14 @@ export function OrderManagement({ orders, counts, restaurantName }: OrderManagem
                                 className="w-full h-10 pl-10 pr-4 bg-gray-100 dark:bg-gray-800 border-none rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                             />
                         </div>
+                        <button
+                            onClick={refreshOrders}
+                            disabled={refreshing}
+                            className="h-10 px-3 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors text-sm font-medium inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                            <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
+                            Refresh
+                        </button>
                     </div>
 
                     {feedback && (
@@ -203,7 +225,9 @@ export function OrderManagement({ orders, counts, restaurantName }: OrderManagem
                         {statusTabs.map((tab) => {
                             const count = tab.key === "ALL" 
                                 ? orders.length 
-                                : counts[tab.key] || 0
+                                : tab.key === "CONFIRMED"
+                                    ? (counts["CONFIRMED"] || 0) + (counts["ACCEPTED"] || 0)
+                                    : counts[tab.key] || 0
                             return (
                                 <button
                                     key={tab.key}
@@ -408,12 +432,6 @@ export function OrderManagement({ orders, counts, restaurantName }: OrderManagem
                                                 )}
                                             </button>
                                         )}
-                                        <button
-                                            onClick={() => setSelectedOrder(order)}
-                                            className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700"
-                                        >
-                                            <Eye className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-                                        </button>
                                     </div>
                                 </div>
                             </motion.div>
